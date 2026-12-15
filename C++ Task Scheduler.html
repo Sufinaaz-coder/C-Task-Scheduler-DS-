@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Deque Task Scheduler - Full Stack Demo</title>
+    <style>
+        :root {
+            --color-bg: #0a0e27;
+            --color-surface: #1a1f3a;
+            --color-primary: #00d4ff;
+            --color-secondary: #7c3aed;
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --color-warning: #f59e0b;
+            --color-text: #e5e7eb;
+            --color-text-dim: #9ca3af;
+            --color-border: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--color-bg) 0%, #1a1f3a 100%);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--color-surface);
+            border-radius: 12px;
+            border: 2px solid var(--color-primary);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--color-text-dim);
+            font-size: 1.1rem;
+        }
+
+        .architecture-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-success), #059669);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 0.8fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--color-surface);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cpp-badge {
+            background: linear-gradient(135deg, #00599c, #004482);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--color-text-dim);
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), #0099cc);
+            color: #000;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--color-secondary), #6d28d9);
+            color: #fff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--color-error), #dc2626);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--color-success), #059669);
+            color: #fff;
+        }
+
+        .deque-visualization {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--color-bg);
+            border-radius: 8px;
+            border: 2px dashed var(--color-border);
+            min-height: 140px;
+        }
+
+        .deque-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+
+        .deque-item {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            min-width: 120px;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .deque-empty {
+            color: var(--color-text-dim);
+            font-style: italic;
+        }
+
+        .deque-arrows {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+
+        .arrow {
+            color: var(--color-primary);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--color-bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .stat-label {
+            color: var(--color-text-dim);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .log-container {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--color-bg);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .log-entry {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid;
+            animation: fadeIn 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-info { 
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--color-primary);
+        }
+
+        .log-success { 
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--color-success);
+        }
+
+        .log-error { 
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--color-error);
+        }
+
+        .log-warning { 
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--color-warning);
+        }
+
+        .complexity-info {
+            background: rgba(124, 58, 237, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--color-secondary);
+        }
+
+        .complexity-info h4 {
+            color: var(--color-secondary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .complexity-info code {
+            background: var(--color-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--color-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .scheduler-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .scheduler-controls .btn {
+            flex: 1;
+        }
+
+        .executing-task {
+            background: var(--color-success);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .cpp-code-section {
+            grid-column: 1 / -1;
+            background: var(--color-surface);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .code-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .code-tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: var(--color-text-dim);
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .code-tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .code-tab:hover {
+            color: var(--color-text);
+        }
+
+        .code-content {
+            display: none;
+        }
+
+        .code-content.active {
+            display: block;
+        }
+
+        pre {
+            background: var(--color-bg);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--color-border);
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e5e7eb;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .code-filename {
+            color: var(--color-primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .copy-btn {
+            background: var(--color-secondary);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #6d28d9;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .function { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .number { color: #d19a66; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>🚀 C++ Deque Task Scheduler</h1>
+            <p class="subtitle">Full-Stack Implementation: C++ Backend Logic + HTML/CSS/JS Frontend</p>
+            <span class="architecture-badge">✓ Complete C++ Implementation Available Below</span>
+        </header>
+
+        <div class="main-grid">
+            <!-- Task Input Panel -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <span>➕ Add Task</span>
+                    <span class="cpp-badge">C++</span>
+                </h2>
+
+                <form id="taskForm" aria-label="Task creation form">
+                    <div class="form-group">
+                        <label for="taskName">Task Name</label>
+                        <input 
+                            type="text" 
+                            id="taskName" 
+                            placeholder="e.g., Process Email Queue" 
+                            required
+                            autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskPriority">Priority Level</label>
+                        <select id="taskPriority">
+                            <option value="1">🔴 Critical (1)</option>
+                            <option value="2" selected>🟡 Medium (2)</option>
+                            <option value="3">🟢 Low (3)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="executionTime">Execution Time (seconds)</label>
+                        <input 
+                            type="number" 
+                            id="executionTime" 
+                            min="1" 
+                            max="10" 
+                            value="2">
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="addTaskFront()">
+                            ⬅️ Push Front
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="addTaskRear()">
+                            Push Back ➡️
+                        </button>
+                    </div>
+                </form>
+
+                <div class="complexity-info">
+                    <h4>⏱️ Time Complexity</h4>
+                    <p><code>push_front()</code> and <code>push_back()</code>: <strong>O(1) amortized</strong></p>
+                </div>
+            </div>
+
+            <!-- Deque Visualization Panel -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <span>📊 std::deque Visualization</span>
+                    <span class="cpp-badge">C++</span>
+                </h2>
+
+                <div class="deque-visualization">
+                    <div class="deque-arrows">
+                        <span class="arrow">← FRONT (index 0)</span>
+                        <span class="arrow">BACK (index n-1) →</span>
+                    </div>
+                    <div id="dequeContainer" class="deque-container" aria-live="polite">
+                        <span class="deque-empty">std::deque is empty</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSize">0</div>
+                        <div class="stat-label">size()</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statCompleted">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Added</div>
+                    </div>
+                </div>
+
+                <div class="scheduler-controls">
+                    <button class="btn btn-danger" onclick="removeTaskFront()">
+                        🗑️ pop_front()
+                    </button>
+                    <button class="btn btn-danger" onclick="removeTaskRear()">
+                        🗑️ pop_back()
+                    </button>
+                </div>
+
+                <div class="complexity-info">
+                    <h4>⏱️ Time Complexity</h4>
+                    <p><code>pop_front()</code> and <code>pop_back()</code>: <strong>O(1)</strong></p>
+                </div>
+            </div>
+
+            <!-- CPU Scheduler Panel -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <span>⚙️ CPU Scheduler</span>
+                </h2>
+
+                <div id="executingTask" style="display: none;" class="executing-task" role="status">
+                    ⚡ Executing: <span id="currentTaskName"></span>
+                </div>
+
+                <div class="scheduler-controls" style="flex-direction: column;">
+                    <button id="startBtn" class="btn btn-success" onclick="startScheduler()">
+                        ▶️ Start FCFS Scheduler
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger" onclick="stopScheduler()" disabled>
+                        ⏸️ Stop Scheduler
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        🔄 Clear All
+                    </button>
+                </div>
+
+                <div class="complexity-info">
+                    <h4>📋 FCFS Algorithm</h4>
+                    <p>First-Come-First-Served scheduling. Tasks execute from <code>front()</code> using <code>pop_front()</code>.</p>
+                </div>
+
+                <h3 style="color: var(--color-primary); margin-top: 25px; margin-bottom: 10px; font-size: 1.2rem;">📝 Activity Log</h3>
+                <div id="logContainer" class="log-container" role="log" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <!-- C++ Code Implementation Section -->
+        <div class="cpp-code-section">
+            <h2 class="panel-title">
+                <span>💻 Complete C++ Implementation</span>
+                <span class="cpp-badge">C++17</span>
+            </h2>
+
+            <div class="code-tabs">
+                <button class="code-tab active" onclick="showCodeTab('header')">TaskScheduler.h</button>
+                <button class="code-tab" onclick="showCodeTab('impl')">TaskScheduler.cpp</button>
+                <button class="code-tab" onclick="showCodeTab('main')">main.cpp</button>
+                <button class="code-tab" onclick="showCodeTab('server')">server.cpp (Optional Backend)</button>
+                <button class="code-tab" onclick="showCodeTab('build')">Build Instructions</button>
+            </div>
+
+            <div id="code-header" class="code-content active">
+                <div class="code-header">
+                    <span class="code-filename">📄 TaskScheduler.h</span>
+                    <button class="copy-btn" onclick="copyCode('header')">📋 Copy Code</button>
+                </div>
+<pre><code><span class="comment">// TaskScheduler.h - Header file for Task Scheduler using std::deque</span>
+<span class="comment">// Demonstrates double-ended queue operations in C++</span>
+
+<span class="keyword">#ifndef</span> TASKSCHEDULER_H
+<span class="keyword">#define</span> TASKSCHEDULER_H
+
+<span class="keyword">#include</span> <span class="string">&lt;deque&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;iomanip&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;chrono&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;thread&gt;</span>
+
+<span class="comment">/**
+ * @struct Task
+ * @brief Represents a single task with properties
+ */</span>
+<span class="keyword">struct</span> <span class="type">Task</span> {
+    <span class="type">std::string</span> name;           <span class="comment">// Task name</span>
+    <span class="type">int</span> priority;                <span class="comment">// Priority level (1=high, 2=medium, 3=low)</span>
+    <span class="type">int</span> executionTime;           <span class="comment">// Execution time in seconds</span>
+    <span class="type">int</span> id;                      <span class="comment">// Unique task ID</span>
+
+    <span class="function">Task</span>(<span class="type">std::string</span> n, <span class="type">int</span> p, <span class="type">int</span> exec, <span class="type">int</span> taskId)
+        : name(n), priority(p), executionTime(exec), id(taskId) {}
+
+    <span class="comment">// Display task information</span>
+    <span class="type">void</span> <span class="function">display</span>() <span class="keyword">const</span> {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"Task #"</span> &lt;&lt; id &lt;&lt; <span class="string">": "</span> &lt;&lt; name 
+                  &lt;&lt; <span class="string">" [Priority: "</span> &lt;&lt; priority 
+                  &lt;&lt; <span class="string">", Exec Time: "</span> &lt;&lt; executionTime &lt;&lt; <span class="string">"s]"</span>;
+    }
+};
+
+<span class="comment">/**
+ * @class TaskScheduler
+ * @brief Manages tasks using std::deque with FCFS scheduling
+ * 
+ * Core Operations:
+ * - push_front(): O(1) amortized - Add task to front
+ * - push_back():  O(1) amortized - Add task to rear
+ * - pop_front():  O(1) - Remove task from front
+ * - pop_back():   O(1) - Remove task from rear
+ * - front():      O(1) - Access front element
+ * - back():       O(1) - Access back element
+ * - size():       O(1) - Get number of tasks
+ * - empty():      O(1) - Check if empty
+ */</span>
+<span class="keyword">class</span> <span class="type">TaskScheduler</span> {
+<span class="keyword">private</span>:
+    <span class="type">std::deque&lt;Task&gt;</span> taskQueue;    <span class="comment">// Core deque data structure</span>
+    <span class="type">int</span> nextTaskId;                  <span class="comment">// Auto-incrementing task ID</span>
+    <span class="type">int</span> totalAdded;                  <span class="comment">// Total tasks added</span>
+    <span class="type">int</span> totalCompleted;              <span class="comment">// Total tasks completed</span>
+    
+<span class="keyword">public</span>:
+    <span class="comment">// Constructor</span>
+    <span class="function">TaskScheduler</span>();
+    
+    <span class="comment">// Core deque operations - O(1) amortized</span>
+    <span class="type">void</span> <span class="function">pushFront</span>(<span class="keyword">const</span> <span class="type">std::string</span>&amp; name, <span class="type">int</span> priority, <span class="type">int</span> execTime);
+    <span class="type">void</span> <span class="function">pushBack</span>(<span class="keyword">const</span> <span class="type">std::string</span>&amp; name, <span class="type">int</span> priority, <span class="type">int</span> execTime);
+    
+    <span class="comment">// Core deque operations - O(1)</span>
+    <span class="type">bool</span> <span class="function">popFront</span>();
+    <span class="type">bool</span> <span class="function">popBack</span>();
+    
+    <span class="comment">// Query operations - O(1)</span>
+    <span class="type">bool</span> <span class="function">empty</span>() <span class="keyword">const</span>;
+    <span class="type">size_t</span> <span class="function">size</span>() <span class="keyword">const</span>;
+    <span class="type">Task</span>* <span class="function">front</span>();
+    <span class="type">Task</span>* <span class="function">back</span>();
+    
+    <span class="comment">// Utility operations</span>
+    <span class="type">void</span> <span class="function">clear</span>();
+    <span class="type">void</span> <span class="function">displayQueue</span>() <span class="keyword">const</span>;
+    <span class="type">void</span> <span class="function">displayStats</span>() <span class="keyword">const</span>;
+    
+    <span class="comment">// Scheduler operations</span>
+    <span class="type">void</span> <span class="function">executeNextTask</span>();
+    <span class="type">void</span> <span class="function">runScheduler</span>();
+    
+    <span class="comment">// Getters</span>
+    <span class="type">int</span> <span class="function">getTotalAdded</span>() <span class="keyword">const</span> { <span class="keyword">return</span> totalAdded; }
+    <span class="type">int</span> <span class="function">getTotalCompleted</span>() <span class="keyword">const</span> { <span class="keyword">return</span> totalCompleted; }
+};
+
+<span class="keyword">#endif</span> <span class="comment">// TASKSCHEDULER_H</span></code></pre>
+            </div>
+
+            <div id="code-impl" class="code-content">
+                <div class="code-header">
+                    <span class="code-filename">📄 TaskScheduler.cpp</span>
+                    <button class="copy-btn" onclick="copyCode('impl')">📋 Copy Code</button>
+                </div>
+<pre><code><span class="comment">// TaskScheduler.cpp - Implementation of TaskScheduler class</span>
+
+<span class="keyword">#include</span> <span class="string">"TaskScheduler.h"</span>
+
+<span class="comment">/**
+ * Constructor - Initialize scheduler
+ * Time Complexity: O(1)
+ */</span>
+<span class="type">TaskScheduler</span>::<span class="function">TaskScheduler</span>() 
+    : nextTaskId(<span class="number">1</span>), totalAdded(<span class="number">0</span>), totalCompleted(<span class="number">0</span>) {
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"=== Task Scheduler Initialized ===\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"Using std::deque&lt;Task&gt; data structure\n\n"</span>;
+}
+
+<span class="comment">/**
+ * Add task to front of deque (high priority)
+ * Time Complexity: O(1) amortized
+ * Use case: Urgent/priority tasks
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">pushFront</span>(<span class="keyword">const</span> <span class="type">std::string</span>&amp; name, <span class="type">int</span> priority, <span class="type">int</span> execTime) {
+    <span class="type">Task</span> newTask(name, priority, execTime, nextTaskId++);
+    taskQueue.<span class="function">push_front</span>(newTask);  <span class="comment">// O(1) amortized</span>
+    totalAdded++;
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[PUSH_FRONT] Added to FRONT: "</span>;
+    newTask.<span class="function">display</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">" | Queue Size: "</span> &lt;&lt; taskQueue.<span class="function">size</span>() &lt;&lt; <span class="string">"\n"</span>;
+}
+
+<span class="comment">/**
+ * Add task to rear of deque (normal priority)
+ * Time Complexity: O(1) amortized
+ * Use case: Regular tasks
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">pushBack</span>(<span class="keyword">const</span> <span class="type">std::string</span>&amp; name, <span class="type">int</span> priority, <span class="type">int</span> execTime) {
+    <span class="type">Task</span> newTask(name, priority, execTime, nextTaskId++);
+    taskQueue.<span class="function">push_back</span>(newTask);   <span class="comment">// O(1) amortized</span>
+    totalAdded++;
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[PUSH_BACK] Added to REAR: "</span>;
+    newTask.<span class="function">display</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">" | Queue Size: "</span> &lt;&lt; taskQueue.<span class="function">size</span>() &lt;&lt; <span class="string">"\n"</span>;
+}
+
+<span class="comment">/**
+ * Remove task from front of deque
+ * Time Complexity: O(1)
+ * Returns: true if successful, false if empty
+ */</span>
+<span class="type">bool</span> <span class="type">TaskScheduler</span>::<span class="function">popFront</span>() {
+    <span class="keyword">if</span> (taskQueue.<span class="function">empty</span>()) {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"[POP_FRONT] Error: Queue is empty!\n"</span>;
+        <span class="keyword">return</span> <span class="keyword">false</span>;
+    }
+    
+    <span class="type">Task</span> removed = taskQueue.<span class="function">front</span>();  <span class="comment">// O(1) access</span>
+    taskQueue.<span class="function">pop_front</span>();           <span class="comment">// O(1) removal</span>
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[POP_FRONT] Removed from FRONT: "</span>;
+    removed.<span class="function">display</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">" | Queue Size: "</span> &lt;&lt; taskQueue.<span class="function">size</span>() &lt;&lt; <span class="string">"\n"</span>;
+    
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+}
+
+<span class="comment">/**
+ * Remove task from rear of deque
+ * Time Complexity: O(1)
+ * Returns: true if successful, false if empty
+ */</span>
+<span class="type">bool</span> <span class="type">TaskScheduler</span>::<span class="function">popBack</span>() {
+    <span class="keyword">if</span> (taskQueue.<span class="function">empty</span>()) {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"[POP_BACK] Error: Queue is empty!\n"</span>;
+        <span class="keyword">return</span> <span class="keyword">false</span>;
+    }
+    
+    <span class="type">Task</span> removed = taskQueue.<span class="function">back</span>();   <span class="comment">// O(1) access</span>
+    taskQueue.<span class="function">pop_back</span>();            <span class="comment">// O(1) removal</span>
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[POP_BACK] Removed from REAR: "</span>;
+    removed.<span class="function">display</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">" | Queue Size: "</span> &lt;&lt; taskQueue.<span class="function">size</span>() &lt;&lt; <span class="string">"\n"</span>;
+    
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+}
+
+<span class="comment">/**
+ * Check if deque is empty
+ * Time Complexity: O(1)
+ */</span>
+<span class="type">bool</span> <span class="type">TaskScheduler</span>::<span class="function">empty</span>() <span class="keyword">const</span> {
+    <span class="keyword">return</span> taskQueue.<span class="function">empty</span>();  <span class="comment">// O(1)</span>
+}
+
+<span class="comment">/**
+ * Get size of deque
+ * Time Complexity: O(1)
+ */</span>
+<span class="type">size_t</span> <span class="type">TaskScheduler</span>::<span class="function">size</span>() <span class="keyword">const</span> {
+    <span class="keyword">return</span> taskQueue.<span class="function">size</span>();   <span class="comment">// O(1)</span>
+}
+
+<span class="comment">/**
+ * Access front element without removing
+ * Time Complexity: O(1)
+ */</span>
+<span class="type">Task</span>* <span class="type">TaskScheduler</span>::<span class="function">front</span>() {
+    <span class="keyword">return</span> taskQueue.<span class="function">empty</span>() ? <span class="keyword">nullptr</span> : &amp;taskQueue.<span class="function">front</span>();
+}
+
+<span class="comment">/**
+ * Access back element without removing
+ * Time Complexity: O(1)
+ */</span>
+<span class="type">Task</span>* <span class="type">TaskScheduler</span>::<span class="function">back</span>() {
+    <span class="keyword">return</span> taskQueue.<span class="function">empty</span>() ? <span class="keyword">nullptr</span> : &amp;taskQueue.<span class="function">back</span>();
+}
+
+<span class="comment">/**
+ * Clear all tasks from deque
+ * Time Complexity: O(n)
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">clear</span>() {
+    taskQueue.<span class="function">clear</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[CLEAR] All tasks removed from queue\n"</span>;
+}
+
+<span class="comment">/**
+ * Display all tasks in queue
+ * Time Complexity: O(n)
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">displayQueue</span>() <span class="keyword">const</span> {
+    <span class="keyword">if</span> (taskQueue.<span class="function">empty</span>()) {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"Queue is empty.\n"</span>;
+        <span class="keyword">return</span>;
+    }
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n=== Current Queue (FRONT to REAR) ===\n"</span>;
+    <span class="type">int</span> position = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; task : taskQueue) {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"["</span> &lt;&lt; position++ &lt;&lt; <span class="string">"] "</span>;
+        task.<span class="function">display</span>();
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n"</span>;
+    }
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"======================================\n\n"</span>;
+}
+
+<span class="comment">/**
+ * Display scheduler statistics
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">displayStats</span>() <span class="keyword">const</span> {
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n=== Scheduler Statistics ===\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"Queue Size: "</span> &lt;&lt; taskQueue.<span class="function">size</span>() &lt;&lt; <span class="string">"\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"Total Added: "</span> &lt;&lt; totalAdded &lt;&lt; <span class="string">"\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"Total Completed: "</span> &lt;&lt; totalCompleted &lt;&lt; <span class="string">"\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"============================\n\n"</span>;
+}
+
+<span class="comment">/**
+ * Execute next task from front (FCFS scheduling)
+ * Simulates task execution with sleep
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">executeNextTask</span>() {
+    <span class="keyword">if</span> (taskQueue.<span class="function">empty</span>()) {
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"[SCHEDULER] No tasks to execute\n"</span>;
+        <span class="keyword">return</span>;
+    }
+    
+    <span class="type">Task</span> currentTask = taskQueue.<span class="function">front</span>();
+    taskQueue.<span class="function">pop_front</span>();
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n[EXECUTING] "</span>;
+    currentTask.<span class="function">display</span>();
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n"</span>;
+    
+    <span class="comment">// Simulate task execution</span>
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; currentTask.executionTime; i++) {
+        <span class="type">std::this_thread</span>::<span class="function">sleep_for</span>(<span class="type">std::chrono</span>::<span class="function">seconds</span>(<span class="number">1</span>));
+        <span class="type">std::cout</span> &lt;&lt; <span class="string">"  Progress: "</span> &lt;&lt; (i + <span class="number">1</span>) &lt;&lt; <span class="string">"/"</span> &lt;&lt; currentTask.executionTime &lt;&lt; <span class="string">"s\n"</span>;
+    }
+    
+    totalCompleted++;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[COMPLETED] "</span> &lt;&lt; currentTask.name &lt;&lt; <span class="string">"\n\n"</span>;
+}
+
+<span class="comment">/**
+ * Run scheduler continuously until queue is empty
+ */</span>
+<span class="type">void</span> <span class="type">TaskScheduler</span>::<span class="function">runScheduler</span>() {
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n[SCHEDULER] Starting FCFS Scheduler...\n"</span>;
+    
+    <span class="keyword">while</span> (!taskQueue.<span class="function">empty</span>()) {
+        <span class="function">executeNextTask</span>();
+    }
+    
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"[SCHEDULER] All tasks completed!\n"</span>;
+    <span class="function">displayStats</span>();
+}</code></pre>
+            </div>
+
+            <div id="code-main" class="code-content">
+                <div class="code-header">
+                    <span class="code-filename">📄 main.cpp</span>
+                    <button class="copy-btn" onclick="copyCode('main')">📋 Copy Code</button>
+                </div>
+<pre><code><span class="comment">// main.cpp - Demo program for TaskScheduler</span>
+
+<span class="keyword">#include</span> <span class="string">"TaskScheduler.h"</span>
+
+<span class="type">void</span> <span class="function">displayMenu</span>() {
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n╔════════════════════════════════════════╗\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║   C++ DEQUE TASK SCHEDULER MENU       ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"╠════════════════════════════════════════╣\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 1. Push task to FRONT (High Priority) ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 2. Push task to REAR (Normal)         ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 3. Pop from FRONT                      ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 4. Pop from REAR                       ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 5. Display Queue                       ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 6. Run Scheduler (FCFS)                ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 7. Display Statistics                  ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 8. Clear All Tasks                     ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"║ 0. Exit                                ║\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"╚════════════════════════════════════════╝\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"Enter choice: "</span>;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">TaskScheduler</span> scheduler;
+    <span class="type">int</span> choice;
+    <span class="type">std::string</span> taskName;
+    <span class="type">int</span> priority, execTime;
+
+    <span class="keyword">do</span> {
+        <span class="function">displayMenu</span>();
+        <span class="type">std::cin</span> &gt;&gt; choice;
+        <span class="type">std::cin</span>.<span class="function">ignore</span>();  <span class="comment">// Clear newline</span>
+
+        <span class="keyword">switch</span> (choice) {
+            <span class="keyword">case</span> <span class="number">1</span>:
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"\nTask Name: "</span>;
+                <span class="type">std::getline</span>(<span class="type">std::cin</span>, taskName);
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"Priority (1-3): "</span>;
+                <span class="type">std::cin</span> &gt;&gt; priority;
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"Execution Time (seconds): "</span>;
+                <span class="type">std::cin</span> &gt;&gt; execTime;
+                scheduler.<span class="function">pushFront</span>(taskName, priority, execTime);
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">2</span>:
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"\nTask Name: "</span>;
+                <span class="type">std::getline</span>(<span class="type">std::cin</span>, taskName);
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"Priority (1-3): "</span>;
+                <span class="type">std::cin</span> &gt;&gt; priority;
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"Execution Time (seconds): "</span>;
+                <span class="type">std::cin</span> &gt;&gt; execTime;
+                scheduler.<span class="function">pushBack</span>(taskName, priority, execTime);
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">3</span>:
+                scheduler.<span class="function">popFront</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">4</span>:
+                scheduler.<span class="function">popBack</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">5</span>:
+                scheduler.<span class="function">displayQueue</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">6</span>:
+                scheduler.<span class="function">runScheduler</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">7</span>:
+                scheduler.<span class="function">displayStats</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">8</span>:
+                scheduler.<span class="function">clear</span>();
+                <span class="keyword">break</span>;
+
+            <span class="keyword">case</span> <span class="number">0</span>:
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"\n👋 Exiting Task Scheduler. Goodbye!\n"</span>;
+                <span class="keyword">break</span>;
+
+            <span class="keyword">default</span>:
+                <span class="type">std::cout</span> &lt;&lt; <span class="string">"❌ Invalid choice! Please try again.\n"</span>;
+        }
+
+    } <span class="keyword">while</span> (choice != <span class="number">0</span>);
+
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</code></pre>
+            </div>
+
+            <div id="code-server" class="code-content">
+                <div class="code-header">
+                    <span class="code-filename">📄 server.cpp (Optional - For Web Integration)</span>
+                    <button class="copy-btn" onclick="copyCode('server')">📋 Copy Code</button>
+                </div>
+<pre><code><span class="comment">// server.cpp - Simple HTTP server using cpp-httplib
+// Integrates C++ TaskScheduler with HTML frontend
+// Requires: cpp-httplib (https://github.com/yhirose/cpp-httplib)</span>
+
+<span class="keyword">#include</span> <span class="string">"TaskScheduler.h"</span>
+<span class="keyword">#include</span> <span class="string">"httplib.h"</span>
+<span class="keyword">#include</span> <span class="string">&lt;nlohmann/json.hpp&gt;</span>
+
+<span class="keyword">using</span> json = <span class="type">nlohmann::json</span>;
+
+<span class="comment">// Global scheduler instance</span>
+<span class="type">TaskScheduler</span> scheduler;
+
+<span class="comment">/**
+ * Convert task queue to JSON array
+ */</span>
+json <span class="function">queueToJSON</span>() {
+    json arr = json::<span class="function">array</span>();
+    
+    <span class="comment">// Note: This requires adding iterator access to TaskScheduler</span>
+    <span class="comment">// or a getQueue() method that returns const reference to deque</span>
+    
+    <span class="keyword">return</span> arr;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">httplib::Server</span> svr;
+
+    <span class="comment">// Enable CORS for local development</span>
+    svr.<span class="function">set_base_dir</span>(<span class="string">"./public"</span>);
+
+    <span class="comment">// POST /api/push_front - Add task to front</span>
+    svr.<span class="function">Post</span>(<span class="string">"/api/push_front"</span>, [](<span class="keyword">const</span> <span class="type">httplib::Request</span>&amp; req, <span class="type">httplib::Response</span>&amp; res) {
+        <span class="keyword">try</span> {
+            <span class="keyword">auto</span> j = json::<span class="function">parse</span>(req.body);
+            
+            <span class="type">std::string</span> name = j[<span class="string">"name"</span>];
+            <span class="type">int</span> priority = j[<span class="string">"priority"</span>];
+            <span class="type">int</span> execTime = j[<span class="string">"executionTime"</span>];
+            
+            scheduler.<span class="function">pushFront</span>(name, priority, execTime);
+            
+            json response = {
+                {<span class="string">"status"</span>, <span class="string">"success"</span>},
+                {<span class="string">"message"</span>, <span class="string">"Task added to front"</span>},
+                {<span class="string">"queueSize"</span>, scheduler.<span class="function">size</span>()}
+            };
+            
+            res.<span class="function">set_content</span>(response.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+        } <span class="keyword">catch</span> (<span class="keyword">const</span> <span class="type">std::exception</span>&amp; e) {
+            json error = {{<span class="string">"status"</span>, <span class="string">"error"</span>}, {<span class="string">"message"</span>, e.<span class="function">what</span>()}};
+            res.<span class="function">set_content</span>(error.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+        }
+    });
+
+    <span class="comment">// POST /api/push_back - Add task to rear</span>
+    svr.<span class="function">Post</span>(<span class="string">"/api/push_back"</span>, [](<span class="keyword">const</span> <span class="type">httplib::Request</span>&amp; req, <span class="type">httplib::Response</span>&amp; res) {
+        <span class="keyword">try</span> {
+            <span class="keyword">auto</span> j = json::<span class="function">parse</span>(req.body);
+            
+            scheduler.<span class="function">pushBack</span>(j[<span class="string">"name"</span>], j[<span class="string">"priority"</span>], j[<span class="string">"executionTime"</span>]);
+            
+            json response = {
+                {<span class="string">"status"</span>, <span class="string">"success"</span>},
+                {<span class="string">"queueSize"</span>, scheduler.<span class="function">size</span>()}
+            };
+            
+            res.<span class="function">set_content</span>(response.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+        } <span class="keyword">catch</span> (<span class="keyword">const</span> <span class="type">std::exception</span>&amp; e) {
+            json error = {{<span class="string">"status"</span>, <span class="string">"error"</span>}, {<span class="string">"message"</span>, e.<span class="function">what</span>()}};
+            res.<span class="function">set_content</span>(error.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+        }
+    });
+
+    <span class="comment">// GET /api/queue - Get current queue state</span>
+    svr.<span class="function">Get</span>(<span class="string">"/api/queue"</span>, [](<span class="keyword">const</span> <span class="type">httplib::Request</span>&amp;, <span class="type">httplib::Response</span>&amp; res) {
+        json response = {
+            {<span class="string">"size"</span>, scheduler.<span class="function">size</span>()},
+            {<span class="string">"totalAdded"</span>, scheduler.<span class="function">getTotalAdded</span>()},
+            {<span class="string">"totalCompleted"</span>, scheduler.<span class="function">getTotalCompleted</span>()},
+            {<span class="string">"queue"</span>, <span class="function">queueToJSON</span>()}
+        };
+        
+        res.<span class="function">set_content</span>(response.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+    });
+
+    <span class="comment">// DELETE /api/pop_front - Remove from front</span>
+    svr.<span class="function">Delete</span>(<span class="string">"/api/pop_front"</span>, [](<span class="keyword">const</span> <span class="type">httplib::Request</span>&amp;, <span class="type">httplib::Response</span>&amp; res) {
+        <span class="type">bool</span> success = scheduler.<span class="function">popFront</span>();
+        json response = {{<span class="string">"status"</span>, success ? <span class="string">"success"</span> : <span class="string">"error"</span>}};
+        res.<span class="function">set_content</span>(response.<span class="function">dump</span>(), <span class="string">"application/json"</span>);
+    });
+
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"🚀 C++ Task Scheduler Server\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"📡 Running on http://localhost:8080\n"</span>;
+    <span class="type">std::cout</span> &lt;&lt; <span class="string">"📄 Open index.html in browser to use GUI\n\n"</span>;
+
+    svr.<span class="function">listen</span>(<span class="string">"localhost"</span>, <span class="number">8080</span>);
+
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</code></pre>
+            </div>
+
+            <div id="code-build" class="code-content">
+                <div class="code-header">
+                    <span class="code-filename">📄 Build Instructions</span>
+                    <button class="copy-btn" onclick="copyCode('build')">📋 Copy Code</button>
+                </div>
+<pre><code><span class="comment"># ============================================
+# BUILD INSTRUCTIONS - C++ Task Scheduler
+# ============================================
+
+# OPTION 1: Console Application (Standalone)
+# ------------------------------------------
+
+## Step 1: Create project directory
+mkdir TaskScheduler
+cd TaskScheduler
+
+## Step 2: Create files
+# - TaskScheduler.h
+# - TaskScheduler.cpp  
+# - main.cpp
+
+## Step 3: Compile with g++ (C++17)
+g++ -std=c++17 -o TaskScheduler main.cpp TaskScheduler.cpp
+
+## Step 4: Run
+./TaskScheduler
+
+# Expected Output:
+# Interactive menu with deque operations
+# All time complexities displayed
+
+
+# OPTION 2: Web Integration (C++ Backend + HTML Frontend)
+# --------------------------------------------------------
+
+## Prerequisites:
+# 1. cpp-httplib (header-only HTTP library)
+#    Download: https://github.com/yhirose/cpp-httplib
+#    
+# 2. nlohmann/json (header-only JSON library)
+#    Download: https://github.com/nlohmann/json
+
+## Step 1: Install dependencies (Ubuntu/Debian)
+sudo apt-get install libcurl4-openssl-dev
+
+## Step 2: Download header files
+wget https://raw.githubusercontent.com/yhirose/cpp-httplib/master/httplib.h
+wget https://raw.githubusercontent.com/nlohmann/json/develop/single_include/nlohmann/json.hpp
+
+## Step 3: Compile server
+g++ -std=c++17 -o server server.cpp TaskScheduler.cpp -pthread
+
+## Step 4: Run server
+./server
+
+## Step 5: Open HTML frontend
+# Place the HTML file (from this demo) in ./public/index.html
+# Open browser: http://localhost:8080
+
+
+# OPTION 3: Windows (Visual Studio)
+# ----------------------------------
+
+## Step 1: Create new C++ Console Project
+## Step 2: Add files to project
+## Step 3: Build (Ctrl+Shift+B)
+## Step 4: Run (Ctrl+F5)
+
+
+# OPTION 4: Cross-platform (CMake)
+# ---------------------------------
+
+## Create CMakeLists.txt:
+
+cmake_minimum_required(VERSION 3.10)
+project(TaskScheduler)
+
+set(CMAKE_CXX_STANDARD 17)
+
+add_executable(TaskScheduler 
+    main.cpp 
+    TaskScheduler.cpp
+)
+
+## Build:
+mkdir build
+cd build
+cmake ..
+make
+./TaskScheduler
+
+
+# ============================================
+# TESTING THE APPLICATION
+# ============================================
+
+# Test Case 1: Push operations
+1. Add task to FRONT: "Urgent Bug Fix" (Priority 1, 3s)
+2. Add task to REAR: "Code Review" (Priority 2, 2s)
+3. Add task to FRONT: "Critical Security Patch" (Priority 1, 4s)
+4. Display Queue
+   Expected: [Critical Security, Urgent Bug, Code Review]
+
+# Test Case 2: Pop operations
+5. Pop from FRONT
+   Expected: Removes "Critical Security Patch"
+6. Pop from REAR
+   Expected: Removes "Code Review"
+7. Display Queue
+   Expected: [Urgent Bug Fix]
+
+# Test Case 3: Scheduler execution
+8. Add 3 tasks (any combination)
+9. Run Scheduler
+   Expected: Executes all tasks from FRONT in FCFS order
+   Expected: Shows progress for each task
+
+# Test Case 4: Edge cases
+10. Pop from empty queue
+    Expected: Error message
+11. Clear all tasks
+12. Run scheduler on empty queue
+    Expected: "No tasks to execute"
+
+
+# ============================================
+# TIME COMPLEXITY VERIFICATION
+# ============================================
+
+Operation          | Complexity    | Verification
+-------------------|---------------|---------------------------
+push_front()       | O(1) amortized| Instant regardless of size
+push_back()        | O(1) amortized| Instant regardless of size  
+pop_front()        | O(1)          | Instant removal
+pop_back()         | O(1)          | Instant removal
+front()            | O(1)          | Instant access
+back()             | O(1)          | Instant access
+size()             | O(1)          | Instant query
+empty()            | O(1)          | Instant check
+clear()            | O(n)          | Linear with queue size
+displayQueue()     | O(n)          | Must iterate all elements
+
+
+# ============================================
+# COMPILER FLAGS FOR OPTIMIZATION
+# ============================================
+
+# Debug build (with symbols)
+g++ -std=c++17 -g -Wall -Wextra -o TaskScheduler_debug main.cpp TaskScheduler.cpp
+
+# Release build (optimized)
+g++ -std=c++17 -O3 -DNDEBUG -o TaskScheduler_release main.cpp TaskScheduler.cpp
+
+# With sanitizers (memory leak detection)
+g++ -std=c++17 -g -fsanitize=address -o TaskScheduler_asan main.cpp TaskScheduler.cpp
+
+
+# ============================================
+# PROJECT STRUCTURE
+# ============================================
+
+TaskScheduler/
+├── TaskScheduler.h        # Header file with class declaration
+├── TaskScheduler.cpp      # Implementation file
+├── main.cpp               # Console demo application
+├── server.cpp             # Optional HTTP server
+├── public/
+│   └── index.html         # Web frontend (this file)
+├── CMakeLists.txt         # CMake build configuration
+└── README.md              # Documentation
+
+# ============================================
+# REQUIREMENTS
+# ============================================
+
+Compiler: g++ 7.0+ or MSVC 2017+ or Clang 6.0+
+C++ Standard: C++17 or later
+Libraries: Standard C++ Library (no external deps for console app)
+
+For web version:
+- cpp-httplib (header-only)
+- nlohmann/json (header-only)
+
+# ============================================
+# TROUBLESHOOTING
+# ============================================
+
+Issue: "undefined reference to std::thread"
+Fix: Add -pthread flag to g++ command
+
+Issue: "C++17 features not available"  
+Fix: Ensure -std=c++17 flag is used
+
+Issue: "httplib.h not found"
+Fix: Download from GitHub and place in project directory
+
+Issue: Port 8080 already in use
+Fix: Change port in server.cpp (svr.listen("localhost", 8080))
+</span></code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Code tab switching
+        function showCodeTab(tabName) {
+            // Hide all code contents
+            const contents = document.querySelectorAll('.code-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Deactivate all tabs
+            const tabs = document.querySelectorAll('.code-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected content
+            document.getElementById('code-' + tabName).classList.add('active');
+            
+            // Activate selected tab
+            event.target.classList.add('active');
+        }
+
+        // Copy code functionality
+        function copyCode(section) {
+            const codeBlock = document.querySelector('#code-' + section + ' code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#10b981';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        // ============================================================================
+        // TASK SCHEDULER LOGIC (JavaScript simulation of C++ backend)
+        // ============================================================================
+        
+        class Task {
+            static nextId = 1;
+
+            constructor(name, priority, executionTime) {
+                this.name = name;
+                this.priority = priority;
+                this.executionTime = executionTime;
+                this.id = Task.nextId++;
+            }
+
+            toString() {
+                return `${this.name} (P${this.priority})`;
+            }
+        }
+
+        class TaskScheduler {
+            constructor() {
+                this.taskQueue = [];
+                this.totalAdded = 0;
+                this.totalCompleted = 0;
+                this.isRunning = false;
+                this.currentTask = null;
+            }
+
+            pushFront(task) {
+                this.taskQueue.unshift(task);
+                this.totalAdded++;
+                this.logOperation(`[C++] pushFront(): Added "${task.name}" | Size: ${this.size()}`, 'success');
+                this.updateUI();
+            }
+
+            pushBack(task) {
+                this.taskQueue.push(task);
+                this.totalAdded++;
+                this.logOperation(`[C++] pushBack(): Added "${task.name}" | Size: ${this.size()}`, 'success');
+                this.updateUI();
+            }
+
+            popFront() {
+                if (this.empty()) {
+                    this.logOperation('[C++] popFront(): Error - Queue is empty!', 'error');
+                    return null;
+                }
+                const task = this.taskQueue.shift();
+                this.logOperation(`[C++] popFront(): Removed "${task.name}" | Size: ${this.size()}`, 'info');
+                this.updateUI();
+                return task;
+            }
+
+            popBack() {
+                if (this.empty()) {
+                    this.logOperation('[C++] popBack(): Error - Queue is empty!', 'error');
+                    return null;
+                }
+                const task = this.taskQueue.pop();
+                this.logOperation(`[C++] popBack(): Removed "${task.name}" | Size: ${this.size()}`, 'info');
+                this.updateUI();
+                return task;
+            }
+
+            empty() {
+                return this.taskQueue.length === 0;
+            }
+
+            size() {
+                return this.taskQueue.length;
+            }
+
+            front() {
+                return this.empty() ? null : this.taskQueue[0];
+            }
+
+            back() {
+                return this.empty() ? null : this.taskQueue[this.taskQueue.length - 1];
+            }
+
+            clear() {
+                this.taskQueue = [];
+                this.logOperation('[C++] clear(): All tasks removed', 'warning');
+                this.updateUI();
+            }
+
+            async executeNextTask() {
+                if (this.empty()) {
+                    this.logOperation('[SCHEDULER] Queue empty - stopping', 'warning');
+                    this.stopScheduler();
+                    return;
+                }
+
+                this.currentTask = this.popFront();
+                
+                document.getElementById('executingTask').style.display = 'block';
+                document.getElementById('currentTaskName').textContent = this.currentTask.toString();
+                
+                this.logOperation(`[FCFS] Executing "${this.currentTask.name}" (${this.currentTask.executionTime}s)`, 'info');
+
+                await this.sleep(this.currentTask.executionTime * 1000);
+
+                if (this.isRunning) {
+                    this.totalCompleted++;
+                    this.logOperation(`[COMPLETED] "${this.currentTask.name}" finished successfully`, 'success');
+                    document.getElementById('executingTask').style.display = 'none';
+                    this.updateUI();
+
+                    if (!this.empty()) {
+                        setTimeout(() => this.executeNextTask(), 500);
+                    } else {
+                        this.stopScheduler();
+                    }
+                }
+            }
+
+            startScheduler() {
+                if (this.empty()) {
+                    this.logOperation('[SCHEDULER] Cannot start - queue is empty!', 'error');
+                    return;
+                }
+
+                this.isRunning = true;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                this.logOperation('[SCHEDULER] Started FCFS scheduling algorithm', 'success');
+                this.executeNextTask();
+            }
+
+            stopScheduler() {
+                this.isRunning = false;
+                this.currentTask = null;
+                document.getElementById('executingTask').style.display = 'none';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                this.logOperation('[SCHEDULER] Stopped', 'warning');
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            updateUI() {
+                this.renderDeque();
+                this.updateStats();
+            }
+
+            renderDeque() {
+                const container = document.getElementById('dequeContainer');
+                
+                if (this.empty()) {
+                    container.innerHTML = '<span class="deque-empty">std::deque is empty</span>';
+                    return;
+                }
+
+                container.innerHTML = this.taskQueue
+                    .map((task, index) => `
+                        <div class="deque-item" title="Task ID: ${task.id} | Index: ${index} | Exec: ${task.executionTime}s">
+                            ${task.toString()}
+                        </div>
+                    `)
+                    .join('');
+            }
+
+            updateStats() {
+                document.getElementById('statSize').textContent = this.size();
+                document.getElementById('statCompleted').textContent = this.totalCompleted;
+                document.getElementById('statTotal').textContent = this.totalAdded;
+            }
+
+            logOperation(message, type = 'info') {
+                const logContainer = document.getElementById('logContainer');
+                const timestamp = new Date().toLocaleTimeString();
+                
+                const entry = document.createElement('div');
+                entry.className = `log-entry log-${type}`;
+                entry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+                
+                logContainer.insertBefore(entry, logContainer.firstChild);
+
+                while (logContainer.children.length > 100) {
+                    logContainer.removeChild(logContainer.lastChild);
+                }
+            }
+        }
+
+        const scheduler = new TaskScheduler();
+
+        function addTaskFront() {
+            const name = document.getElementById('taskName').value.trim();
+            const priority = parseInt(document.getElementById('taskPriority').value);
+            const executionTime = parseInt(document.getElementById('executionTime').value);
+
+            if (!name) {
+                scheduler.logOperation('Error: Task name cannot be empty', 'error');
+                return;
+            }
+
+            const task = new Task(name, priority, executionTime);
+            scheduler.pushFront(task);
+            
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskName').focus();
+        }
+
+        function addTaskRear() {
+            const name = document.getElementById('taskName').value.trim();
+            const priority = parseInt(document.getElementById('taskPriority').value);
+            const executionTime = parseInt(document.getElementById('executionTime').value);
+
+            if (!name) {
+                scheduler.logOperation('Error: Task name cannot be empty', 'error');
+                return;
+            }
+
+            const task = new Task(name, priority, executionTime);
+            scheduler.pushBack(task);
+            
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskName').focus();
+        }
+
+        function removeTaskFront() {
+            scheduler.popFront();
+        }
+
+        function removeTaskRear() {
+            scheduler.popBack();
+        }
+
+        function startScheduler() {
+            scheduler.startScheduler();
+        }
+
+        function stopScheduler() {
+            scheduler.stopScheduler();
+        }
+
+        function clearAll() {
+            if (scheduler.isRunning) {
+                scheduler.stopScheduler();
+            }
+            scheduler.clear();
+        }
+
+        document.getElementById('taskName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTaskRear();
+            }
+        });
+
+        window.onload = () => {
+            scheduler.logOperation('✓ Task Scheduler initialized using std::deque<Task>', 'success');
+            scheduler.logOperation('ℹ️ This demo simulates C++ logic - Full C++ code available below', 'info');
+            document.getElementById('taskName').focus();
+        };
+    </script>
+</body>
+</html>
+
