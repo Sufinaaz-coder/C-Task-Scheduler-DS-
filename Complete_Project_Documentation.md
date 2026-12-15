@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="./college_header.png" alt="AVN Institute of Engineering & Technology" width="100%">
-</p>
+
 
 # DEQUE TASK SCHEDULER
 ## Complete Implementation & Documentation Project Report
