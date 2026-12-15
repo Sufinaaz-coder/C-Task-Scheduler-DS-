@@ -12,38 +12,7 @@
 
 **Project Title:** Deque Task Scheduler
 
-**Team Name:** Code Blooded
-
 **Course:** Data Structures using C++
-
-**Institution:** AVN Institute of Engineering & Technology
-
-
-
-### TEAM MEMBERS
-
-| S.No | Member Name | Roll Number | Branch | Section |
-|------|-------------|-------------|--------|---------|
-| 1    | Sufi Naaz   | 245U1A66H4  | AI & ML|    C    |
-| 2    | Swasvika    | 245U1A66H5  | AI & ML|    C    |
-| 3    | Soha Fathima| 245U1A66H3  | AI & ML|    C    |
-| 4    | Zoya Mehveen| 245U1A66J3  | AI & ML|    C    |
-| 5    | Gouri       | 245U1A66I0  | AI & ML|    C    |
-
-
-### ACADEMIC DETAILS
-
-**Semester:** I sem
-
-**Year:** B-Tech II year
-
-**Faculty/Guide Name:** MOHD ZABIH
-
-**Department:** CSE(AIML-C)
-
-**Academic Year:** 2025-26
-
-
 
 
 
